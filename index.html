@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sonsuz TikTok Akışı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-zinc-950 h-screen w-full flex justify-center items-center m-0 overflow-hidden select-none">
+
+    <div id="feed-container" class="h-full w-full max-w-md bg-black relative overflow-y-scroll snap-y snap-mandatory scrollbar-none">
+        
+        <div class="absolute top-6 left-0 right-0 flex justify-center space-x-6 text-white font-semibold text-base z-20 drop-shadow-md pointer-events-none">
+            <span class="opacity-60">Takip Edilenler</span>
+            <span class="border-b-2 border-white pb-1">Sizin İçin</span>
+        </div>
+
+    </div>
+
+    <script>
+        // Engellenme ihtimali en düşük, farklı sunuculardan karma 8 dikey/yatay video havuzu
+        const masterPool = [
+            { url: "https://vjs.zencdn.net/v/oceans.mp4", channel: "mavi_dunya", desc: "Derin okyanus esintisi... 🌊 #ocean #nature", song: "Ocean Sound - Relax" },
+            { url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", channel: "tech_izle", desc: "Chromecast renk test dinamikleri 🔥 #art #tech", song: "Google Studio Audio" },
+            { url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4", channel: "seyyah_gezgin", desc: "Dağların zirvesinde özgürlük arayanlar? 🏔️ #travel", song: "Acoustic Guitar - Freedom" },
+            { url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4", channel: "eglence_vakti", desc: "Günün neşeli anı! Güne gülerek başlayın 😂 #fun #funny", song: "Happy Ukulele - Fun" },
+            { url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4", channel: "araba_tutkusu", desc: "Asfalt ağladı be! Canavarı pistte gördünüz mü? 🏎️💨 #cars", song: "V8 Engine Rock" },
+            { url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4", channel: "animasyon_merkezi", desc: "Efsane tavşanın maceraları geri döndü 🐰 #animation", song: "Cartoon Orchestral" },
+            { url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4", channel: "sinema_ve_sanat", desc: "Gerçeküstü evren tasarımı ve CGI kalitesi 🌌 #art #cgi", song: "Ambient Space Sound" },
+            { url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4", channel: "offroad_tr", desc: "Zorlu yollar, güçlü arabalar sever! 🚙⛰️ #subaru #offroad", song: "Dirt Rock Beats" }
+        ];
+
+        const container = document.getElementById('feed-container');
+        let activePool = [...masterPool].sort(() => Math.random() - 0.5);
+
+        function videoEkle() {
+            if (activePool.length === 0) {
+                activePool = [...masterPool].sort(() => Math.random() - 0.5);
+            }
+            const data = activePool.shift();
+            const likes = (Math.random() * 200 + 5).toFixed(1) + "K";
+            
+            const card = document.createElement('div');
+            card.className = "video-wrapper relative h-full w-full snap-start flex justify-center items-center overflow-hidden bg-zinc-900";
+            
+            card.innerHTML = `
+                <video class="h-full w-full object-cover z-0 absolute inset-0" 
+                       loop playsinline autoplay muted src="${data.url}"
+                       onerror="this.parentElement.querySelector('.err-msg').classList.remove('hidden'); this.style.opacity='0';">
+                </video>
+
+                <div class="err-msg hidden absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-purple-900 to-zinc-950 text-white z-0 p-6 text-center">
+                    <span class="text-5xl mb-3 animate-pulse">📡</span>
+                    <p class="font-bold text-sm">Tarayıcı Güvenlik Engeli!</p>
+                    <p class="text-xs text-zinc-400 mt-1">Videoyu görmek için lütfen 2. adımdaki 'Gizli Sekme/Show' taktiğini uygulayın.</p>
+                </div>
+                
+                <div class="absolute z-10 text-white font-bold bg-black/50 px-4 py-2 rounded-full text-xs top-16 shadow-lg pointer-events-none">
+                    🔊 Sesi Açmak İçin Dokun
+                </div>
+
+                <div class="absolute right-4 bottom-24 flex flex-col items-center space-y-5 text-white z-10">
+                    <div class="w-11 h-11 bg-rose-600 rounded-full border-2 border-white flex items-center justify-center font-bold text-sm shadow-md">
+                        ${data.channel.substring(0,2).toUpperCase()}
+                    </div>
+                    <div class="flex flex-col items-center cursor-pointer active:scale-125 transition-transform" onclick="alert('Beğenildi! ❤️')">
+                        <span class="text-3xl">❤️</span><p class="text-xs font-semibold mt-1">${likes}</p>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-3xl">💬</span><p class="text-xs font-semibold mt-1">842</p>
+                    </div>
+                    <div class="w-10 h-10 bg-zinc-800 rounded-full flex items-center justify-center animate-spin" style="animation-duration: 4s;">💿</div>
+                </div>
+
+                <div class="absolute left-4 bottom-6 text-white space-y-2 z-10 w-3/4 drop-shadow-md">
+                    <h3 class="font-bold text-base">@${data.channel}</h3>
+                    <p class="text-sm leading-snug text-zinc-200">${data.desc}</p>
+                    <div class="flex items-center space-x-2 text-xs bg-black/40 p-1.5 rounded-full w-fit">
+                        <span>🎵</span><p class="animate-pulse">${data.song}</p>
+                    </div>
+                </div>
+
+                <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black/90 to-transparent pointer-events-none z-0"></div>
+            `;
+            
+            container.appendChild(card);
+        }
+
+        // İlk akış yüklemesi
+        for(let i=0; i<4; i++) { videoEkle(); }
+
+        // Dokunma ile Ses Kontrolü
+        container.addEventListener('click', (e) => {
+            if (e.target.tagName === 'VIDEO') {
+                const video = e.target;
+                if (video.muted) {
+                    video.muted = false;
+                    video.parentElement.querySelector('.absolute.top-16').textContent = "🔊 Ses Açık";
+                } else {
+                    video.muted = true;
+                    video.parentElement.querySelector('.absolute.top-16').textContent = "🔇 Sessiz";
+                }
+            }
+        });
+
+        // Sonsuz Kaydırma Motoru
+        container.addEventListener('scroll', () => {
+            if (container.scrollTop + container.clientHeight >= container.scrollHeight - 300) {
+                videoEkle();
+            }
+
+            const wrappers = container.querySelectorAll('.video-wrapper');
+            wrappers.forEach(wrapper => {
+                const video = wrapper.querySelector('video');
+                const rect = wrapper.getBoundingClientRect();
+                
+                if (rect.top >= -50 && rect.top <= 50) {
+                    video.play().catch(() => {});
+                } else {
+                    video.pause();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
